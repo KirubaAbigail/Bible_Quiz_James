@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>யாக்கோபு — Bible Kids Quiz (அதிகாரம் 1–5)</title>
+<style>
+  :root{
+    --bg:#E0F7FA;
+    --card:#FFFFFF;
+    --primary:#4FC3F7;
+    --secondary:#26A69A;
+    --good:#66BB6A;
+    --bad:#EF5350;
+    --text:#1A3C5C;
+    --font:'Noto Sans Tamil','Comic Sans MS',Arial,sans-serif;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:var(--font);
+    background:linear-gradient(135deg,var(--bg),#B2EBF2);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    color:var(--text);
+  }
+
+  .wrap{
+    width:980px;max-width:100%;
+    background:var(--card);
+    border-radius:24px;
+    box-shadow:0 25px 60px rgba(30,60,90,.12);
+    padding:20px;
+    overflow:hidden;
+  }
+
+  header{
+    display:flex;justify-content:space-between;align-items:center;
+    gap:12px;flex-wrap:wrap;margin-bottom:16px;
+  }
+  h1{
+    margin:0;font-size:24px;
+    background:linear-gradient(90deg,var(--primary),var(--secondary));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    font-weight:900;
+  }
+  .subtitle{font-size:13px;color:#666;margin-top:4px}
+  .chapters{display:flex;gap:8px;flex-wrap:wrap}
+  .chapter-btn{
+    padding:12px 16px;border-radius:16px;border:none;
+    font-weight:800;color:#fff;cursor:pointer;
+    font-size:14px;transition:all .2s ease;
+    box-shadow:0 4px 12px rgba(0,0,0,.1);
+  }
+  .chapter-btn:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.15)}
+  .c1{background:linear-gradient(90deg,#4FC3F7,#29B6F6)}
+  .c2{background:linear-gradient(90deg,#26A69A,#00897B)}
+  .c3{background:linear-gradient(90deg,#66BB6A,#4CAF50)}
+  .c4{background:linear-gradient(90deg,#7E57C2,#5E35B1)}
+  .c5{background:linear-gradient(90deg,#FFCA28,#FFB300)}
+
+  main{margin-top:16px}
+  .screen{display:none}
+  .screen.active{display:block}
+  .card{
+    background:linear-gradient(180deg,#fff,#fafaff);
+    padding:20px;border-radius:20px;
+    box-shadow:0 12px 30px rgba(30,60,90,.08);
+  }
+  .question{font-size:21px;color:var(--text);margin:16px 0;line-height:1.5}
+  .meta{font-size:13px;color:#777;margin-bottom:8px}
+  .options{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:14px;margin:16px 0;
+  }
+  .option{
+    background:#fff;border-radius:16px;overflow:hidden;
+    border:6px solid transparent;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;
+    min-height:160px;padding:8px;
+    transition:all .15s ease;box-shadow:0 6px 16px rgba(0,0,0,.08);
+  }
+  .option:hover{
+    transform:translateY(-8px) scale(1.02);
+    box-shadow:0 16px 36px rgba(30,60,90,.15);
+  }
+  .option img {
+  width: 100%;
+  height: auto;
+  max-height: 200px;   /* optional: prevents huge images */
+  object-fit: contain;  /* show the full image */
+  border-radius: 10px;
+}
+  .opt-text{margin-top:10px;font-weight:700;font-size:16px;color:var(--text);text-align:center}
+  .correct{border-color:var(--good);animation:bounce .6s ease}
+  .wrong{border-color:var(--bad);animation:,on shake .5s ease}
+  .controls{
+    display:flex;gap:12px;justify-content:space-between;
+    align-items:center;margin-top:16px;flex-wrap:wrap;
+  }
+  .btn{
+    padding:12px 18px;border-radius:14px;border:none;
+    cursor:pointer;font-weight:800;font-size:15px;
+    transition:all .2s ease;
+  }
+  .btn.primary{
+    background:linear-gradient(90deg,var(--primary),var(--secondary));
+    color:#fff;box-shadow:0 6px 16px rgba(79,195,247,.3);
+  }
+  .btn.primary:hover{
+    transform:translateY(-2px);box-shadow:0 10px 24px rgba(79,195,247,.4);
+  }
+  .btn.ghost{
+    background:transparent;border:2px dashed #ccc;color:#555;
+  }
+  #feedback{
+    font-size:18px;margin:16px 0;min-height:36px;
+    font-weight:800;text-align:center;line-height:1.4;
+  }
+  #final .bigscore{
+    font-size:42px;font-weight:900;
+    background:linear-gradient(90deg,var(--primary),var(--secondary));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  }
+
+  .progress-container{
+    width:100%;height:10px;background:#E1F5FE;
+    border-radius:10px;overflow:hidden;margin:12px 0;
+  }
+  .progress-bar{
+    height:100%;background:linear-gradient(90deg,var(--primary),var(--secondary));
+    width:0%;border-radius:10px;transition:width .4s ease;
+  }
+
+  @keyframes bounce{
+    0%,20%,50%,80%,100%{transform:translateY(0)}
+    40%{transform:translateY(-20px)}
+    60%{transform:translateY(-12px)}
+  }
+  @keyframes shake{
+    0%,100%{transform:translateX(0)}
+    10%,30%,50%,70%,90%{transform:translateX(-6px)}
+    20%,40%,60%,80%{transform:translateX(6px)}
+  }
+
+  @keyframes confettiFall{
+    0%{transform:translateY(-100vh) rotate(0deg);opacity:1}
+    100%{transform:translateY(100vh) rotate(720deg);opacity:0}
+  }
+  .confetti{
+    position:fixed;width:8px;height:8px;
+    pointer-events:none;z-index:9999;
+    animation:confettiFall linear forwards;
+  }
+
+  .streak-fire { color:#FFCA28; font-size:18px; }
+
+  @media (max-width:480px){
+    .question{font-size:19px}
+    .opt-text{font-size:14px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" role="application" aria-label="Bible Kids Quiz">
+  <header>
+    <div>
+      <h1>யாக்கோபு — Bible Quiz (Beginners)</h1>
+      <div class="subtitle">அதிகாரம் 1–5 • Sample Questions • Grace AG Church</div>
+    </div>
+    <div class="chapters" role="navigation" aria-label="Chapter selection">
+      <button class="chapter-btn c1" data-ch="1">அதிகாரம் 1</button>
+      <button class="chapter-btn c2" data-ch="2">அதிகாரம் 2</button>
+      <button class="chapter-btn c3" data-ch="3">அதிகாரம் 3</button>
+      <button class="chapter-btn c4" data-ch="4">அதிகாரம் 4</button>
+      <button class="chapter-btn c5" data-ch="5">அதிகாரம் 5</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="start" class="screen active">
+      <div class="card">
+        <p class="meta">Tap a chapter → Pick the picture → Get verse, badge!</p>
+        <div style="text-align:center;margin-top:16px">
+          <button class="btn primary" id="start-demo">Start Chapter 1</button>
+          <button class="btn ghost" id="howto">How to Play</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="quiz" class="screen" aria-live="polite">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div>
+            <div class="question" id="q-text">Question</div>
+            <div class="meta" id="q-meta">Question <span id="q-num">1</span> / <span id="q-total">1</span></div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-weight:800;font-size:14px">Score</div>
+            <div id="score" style="font-size:20px;font-weight:900">0</div>
+            <div style="text-align:center;margin-top:4px;">
+              <div style="font-size:12px;color:#555;">Streak <span id="streak-icon"></span></div>
+              <div id="streak" style="font-size:16px;font-weight:900;color:#FFCA28;">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-container"><div class="progress-bar" id="progress-bar"></div></div>
+
+        <div class="options" id="options" role="list"></div>
+
+        <div id="feedback" aria-live="assertive"></div>
+
+        <div class="controls">
+          <div><button class="btn ghost" id="back">Back</button></div>
+          <div><button class="btn primary" id="next" disabled>Next</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="final" class="screen">
+      <div class="card" style="text-align:center">
+        <div class="bigscore" id="final-score">0 / 0</div>
+        <div id="final-msg" style="font-size:18px;margin-top:8px">Great!</div>
+        <div id="verse" style="margin:16px 0; font-style:italic; color:#555; font-size:14px;"></div>
+        <div style="margin-top:16px">
+          <button class="btn primary" id="retry">Play Again</button>
+          <button class="btn ghost" id="home">Home</button>
+          <button class="btn ghost" id="badge" style="margin-top:8px;">Print My Badge!</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer style="margin-top:12px;font-size:13px;color:#666;text-align:center">
+    Made with lots of love by Sunday School Teachers 💖!
+  </footer>
+</div>
+
+<script>
+/* ---------- ALL QUESTIONS FROM YOUR DOCUMENTS (TAMIL) + ENGLISH FACTS ---------- */
+const quizData = {
+  1: [
+    {q:"யாக்கோபு எத்தனை கோத்திரங்களுக்கு வாழ்த்துதல் சொல்லி எழுதியது?",opts:[{img:"media/i1.jpeg",text:"12"},{img:"media/i2.jpeg",text:"3"},{img:"media/i3.jpeg",text:"5"}],ans:0,ref:"James 1:1",fact:"James was Jesus’ brother!"},
+    {q:"சந்தேகப்படுகிறவன் எதற்கு ஒப்பாயிருக்கிறான்?",opts:[{img:"media/i4.jpeg",text:"காற்றினால் அடிப்பட்ட மரம்"},{img:"media/i5.jpeg",text:"காற்றினால் அலையும் கடல் அலை"},{img:"media/i6.jpeg",text:"காற்றினால் பறக்கும் துணி"}],ans:1,ref:"James 1:6",fact:"Doubt makes us unstable!"},
+    {q:"எவன் தன் வழிகளில் நிலையற்றவனாயிருக்கிறான்?",opts:[{img:"media/i7.jpeg",text:"ஒருமனமுள்ளவன்"},{img:"media/i8.jpeg",text:"பலமனமுள்ளவன்"},{img:"media/i9.jpeg",text:"இருமனமுள்ளவன்"}],ans:2,ref:"James 1:8",fact:"Double-minded = unstable in all ways!"},
+    {q:"எவன் புல்லின் பூவைப்போல் ஒழிந்துபோவான்?",opts:[{img:"media/i10.jpeg",text:"ஐசுவரியவான்"},{img:"media/i11.jpeg",text:"ஏழை"},{img:"media/i12.jpeg",text:"வியாதியஸ்தன்"}],ans:0,ref:"James 1:10",fact:"Riches fade like a flower!"},
+    {q:"கர்த்தர் அன்புகூருபவர்களுக்கு என்ன கிடைக்கும்?",opts:[{img:"media/i13.jpeg",text:"செங்கோல்"},{img:"media/i14.jpeg",text:"ஜீவ கிரீடம்"},{img:"media/i15.jpeg",text:"திறவுக்கோல்"}],ans:1,ref:"James 1:12",fact:"Crown of life = eternal reward!"},
+    {q:"அவர் சித்தங்கொண்டு தம்முடைய சிருஷ்டிகளில் நாம் முதற்பலன்களாவதற்கு நம்மை எதினாலே ஜெநிப்பித்தார்?",opts:[{img:"media/i16.jpeg",text:"தண்ணீரினால்"},{img:"media/i17.jpeg",text:"ஆவியால்"},{img:"media/i18.jpeg",text:"சத்திய வசனத்தினால்"}],ans:2,ref:"James 1:18",fact:"God’s Word makes us new!"},
+    {q:"எது தேவனுடைய நீதியை நடப்பிக்கமாட்டாதே ?",opts:[{img:"media/i19.png",text:"மனுஷனுடைய துக்கம்"},{img:"media/i20.jpeg",text:"மனுஷருடைய கோபம்"},{img:"media/i21.jpeg",text:"மனுஷனுடைய சந்தோஷம்"}],ans:1,ref:"James 1:20",fact:"Anger doesn’t help God!"},
+    {q:"ஒருவன் திருவசனத்தைக் கேட்டும் அதின்படி செய்யாதவனானால், எப்படிப்பட்ட மனுஷனுக்கு ஒப்பாயிருப்பான்?",opts:[{img:"media/i30.jpeg",text:"கண்ணாடியிலே தன் சுபாவ முகத்தைப் பார்க்கிற"},{img:"media1/in1.webp",text:"பயப்படுபவன்"},{img:"media1/in2.jpg",text:"குழப்பமானவன்"}],ans:0,ref:"James 1:23",fact:"Hear + Do = Blessing!"},
+    {q:"8.	உங்களில் ஒருவன்  _________________ அடக்காமல், தன் இருதயத்தை வஞ்சித்து, தன்னை தேவபக்தியுள்ளவனென்று எண்ணினால் அவனுடைய தேவபக்தி வீணாயிருக்கும்",opts:[{img:"media/i22.jpeg",text:"தன் நாவை"},{img:"media/i23.jpeg",text:"தன் கையை"},{img:"media/i24.jpeg",text:"தன் கால்களை"}],ans:0,ref:"James 1:26",fact:"Control tongue = true faith!"},
+    {q:"எல்லா நல்ல ஈவும் எங்கிருந்து வரும்?",opts:[{img:"media/i25.jpeg",text:"பரத்திலிருந்து"},{img:"media1/in3.jpg",text:"பூமியிலிருந்து"},{img:"media1/in4.jpg",text:"மனிதனிடமிருந்து"}],ans:0,ref:"James 1:17",fact:"Every good gift is from God!"},
+    {q:"___________ தீவிரமாயும், _____________ பொறுமையாயும், ______________ தாமதமாயும் இரு!",opts:[{img:"media/i31.jpg",text:"கேள், பேசு, கோபி"},{img:"media/i32.jpg",text:"பேசு, கேள், கோபி"},{img:"media/i33.jpg",text:"கோபி, பேசு, கேள்"}],ans:0,ref:"James 1:19",fact:"Quick to listen, slow to speak!"}
+  ],
+  2: [
+    {q:"யாரை நோக்கி நல்ல இடத்திலே உட்கார சொல்வார்கள்?",opts:[{img:"media/i34.jpg",text:"அழகானவன்"},{img:"media/i35.jpg",text:"மினுக்குள்ள வஸ்திரந்தரித்தவன்"},{img:"media/i10.jpeg",text:"வசதியானவன்"}],ans:1,ref:"James 2:3",fact:"Don’t favor the rich!"},
+    {q:"யாரைப் பார்த்து: 'நீ அங்கே நில்லு' என்று சொல்வார்கள்?",opts:[{img:"media/i11.jpeg",text:"தரித்திரன்"},{img:"media/i12.jpeg",text:"வியாதியஸ்தன்"},{img:"media/i39.jpg",text:"குற்றவாளி"}],ans:0,ref:"James 2:3",fact:"God loves the poor!"},
+    {q:"தேவன் யாரை விசுவாசத்தில் ஐசுவரியவான்களாகத் தெரிந்து கொண்டார்?",opts:[{img:"media/i10.jpeg",text:"ஐஸ்வரியவான்"},{img:"media/i41.jpg",text:"அதிபதிகளை"},{img:"media/i11.jpeg",text:"தரித்திரர்"}],ans:2,ref:"James 2:5",fact:"Faith-rich > money-rich!"},
+    {q:"யார் உங்களை நியாயாசனத்துக்கு இழுக்கிறார்கள்?",opts:[{img:"media/i43.webp",text:"அதிகாரிகள்"},{img:"media/i10.jpeg",text:"ஐசுவரியவான்கள்"},{img:"media/i45.jpg",text:"போதகர்கள்"}],ans:1,ref:"James 2:6",fact:"Rich may oppress you!"},
+    {q:"ஒருவன் எது  முழுவதையும் கைக்கொண்டிருந்தும், ஒன்றிலே தவறினால் எல்லாவற்றிலும் குற்றவாளியாயிருப்பான்?",opts:[{img:"media/i46.jpg",text:"நியாயப்பிரமாணம்"},{img:"media/i47.jpg",text:"வேதம்"},{img:"media/i48.jpg",text:"கட்டளைகள்"}],ans:0,ref:"James 2:10",fact:"Break one = break all!"},
+    {q:"தேவன் ஒருவர் உண்டென்று  யாரும் விசுவாசித்து, நடுங்குகின்றன?",opts:[{img:"media/i49.jpg",text:"விலங்குகள்"},{img:"media1/in4.jpg",text:"மனிதர்கள்"},{img:"media/i51.jpg",text:"பிசாசுகள்"}],ans:2,ref:"James 2:19",fact:"Demons believe and tremble!"},
+    {q:"யார் ஈசாக்கை பலிபீடத்தில் வைத்தான்?",opts:[{img:"media/i52.jpg",text:"யாக்கோபு"},{img:"media/i53.webp",text:"ஆபிரகாம்"},{img:"media/i54.jpg",text:"நோவா"}],ans:1,ref:"James 2:21",fact:"Abraham trusted 100%!"},
+    {q:"ஆபிரகாம் யாருடைய சிநேகிதன்?",opts:[{img:"media/i55.jpg",text:"தேவனுடைய"},{img:"media/i51.jpg",text:"பிசாசுடைய"},{img:"media1/in4.jpg",text:"மனிதனுடைய"}],ans:0,ref:"James 2:23",fact:"Abraham = God’s friend!"}
+  ],
+  3: [
+    {q:"குதிரை - கடிவாளம், கப்பல் - சுக்கான், மனிதன் - ?",opts:[{img:"media/i58.jpg",text:"கடிவாளம்"},{img:"media/i59.jpg",text:"சுக்கான்"},{img:"media/i60.jpg",text:"நாவு"}],ans:2,ref:"James 3:3",fact:"Tongue is small but powerful!"},
+    {q:"நாவும் _________தான். ____________ அநீதி நிறைந்த உலகம்.",opts:[{img:"media/i61.jpg",text:"நெருப்பு, நாவு"},{img:"media/i62.jpg",text:"தண்ணீர், நாவு"},{img:"media/i63.jpg",text:"மண், நாவு"}],ans:0,ref:"James 3:6",fact:"Tongue is a fire!"},
+    {q:"சகலவிதமான மிருகங்கள், பறவைகள், ஊரும்பிராணிகள், நீர்வாழும் ஜெந்துக்கள் ஆகிய இவைகளின் சுபாவம் ________________ அடக்கப்படும்.?",opts:[{img:"media/i110.webp",text:"மனுஷசுபாவத்தால்"},{img:"media/i51.jpg",text:"பிசாசின்"},{img:"media/i55.jpg",text:"தேவனுடைய"}],ans:0,ref:"James 3:7",fact:"Animals tamed, not tongue!"},
+    {q:"எதை ஒரு மனுஷனாலும் அடக்க முடியாது?",opts:[{img:"media/i60.jpg",text:"நாவு"},{img:"media/i68.jpg",text:"கைகள்"},{img:"media/i69.jpg",text:"கால்கள்"}],ans:0,ref:"James 3:8",fact:"No one can tame the tongue!"},
+    {q:"நாவு என்ன நிறைந்தது?",opts:[{img:"media/i70.png",text:"விஷம்"},{img:"media/i71.png",text:"இனிப்பு"},{img:"media/i72.jpg",text:"தேன்"}],ans:0,ref:"James 3:8",fact:"Words can be poison!"},
+    {q:"ஒரே வாயிலிருந்து என்ன வரும்?",opts:[{img:"media/i73.jpg",text:"துதி + சாபம்"},{img:"media/i74.jpg",text:"பாட்டு + சிரிப்பு"},{img:"media/i75.jpg",text:"உணவு + தண்ணீர்"}],ans:0,ref:"James 3:9",fact:"One mouth: praise + curse? No!"},
+    {q:"ஒரே ஊற்றிலிருந்து என்ன வர முடியாது?",opts:[{img:"media/i76.jpg",text:"தித்திப்பு + கசப்பு"},{img:"media/i77.jpg",text:"சூடு + குளிர்"},{img:"media/i78.jpg",text:"வெளிச்சம் + இருள்"}],ans:0,ref:"James 3:11",fact:"One spring, two waters? No!"},
+    {q:"உங்கள் _____________ கசப்பான வைராக்கியத்தையும் விரோதத்தையும் வைத்தீர்களானால், நீங்கள் பெருமைபாராட்டாதிருங்கள்.",opts:[{img:"media/i79.webp",text:"சிந்தையில்"},{img:"media/i80.jpg",text:"இருதயத்தில்"},{img:"media/i81.jpg",text:"பார்வையில்"}],ans:1,ref:"James 3:14",fact:"Jealousy = bad fruit!"},
+    {q:"நீதியின் கனி எப்படி விதைக்கப்படும்?",opts:[{img:"media/i82.webp",text:"சமாதானத்தில்"},{img:"media/i117.webp",text:"போரில்"},{img:"media/i20.jpeg",text:"கோபத்தில்"}],ans:0,ref:"James 3:18",fact:"Peace-makers plant righteousness!"}
+  ],
+  4: [
+    {q:"_____________தேவனுக்கு விரோதமான பகையென்று அறியீர்களா?",opts:[{img:"media/i85.jpg",text:"உலக சிநேகம்"},{img:"media/i86.webp",text:"பொய்"},{img:"media/i87.jpg",text:"சண்டை"}],ans:0,ref:"James 4:4",fact:"World friendship = God’s enemy!"},
+    {q:"உலகத்துக்குச் சிநேகிதனாயிருப்பவன் யாருக்கு பகைஞன்?",opts:[{img:"media/i55.jpg",text:"தேவனுக்கு"},{img:"media/i110.webp",text:"மனிதனுக்கு"},{img:"media/i51.jpg",text:"பிசாசுக்கு"}],ans:0,ref:"James 4:4",fact:"World + God = impossible!"},
+    {q:"தேவன் யாருக்கு கிருபை அளிக்கிறார்?",opts:[{img:"media/i91.webp",text:"தாழ்மையுள்ளவர்களுக்கு"},{img:"media/i92.webp",text:"பெருமையுள்ளவர்களுக்கு"},{img:"media/i10.jpeg",text:"பணக்காரர்களுக்கு"}],ans:0,ref:"James 4:6",fact:"Grace to the humble!"},
+    {q:"தேவனுக்கு கீழ்ப்படிந்து யாருக்கு எதிர்த்து நில்?",opts:[{img:"media/i94.jpg",text:"பெற்றோருக்கு"},{img:"media/i51.jpg",text:"பிசாசுக்கு"},{img:"media/i96.jpg",text:"பணத்துக்கு"}],ans:1,ref:"James 4:7",fact:"Submit to God → devil flees!"},
+    {q:"பாவிகள் என்ன செய்ய வேண்டும்?",opts:[{img:"media/i97.webp",text:"கைகளை சுத்தம் செய்"},{img:"media/i98.jpg",text:"கண்களை மூடு"},{img:"media/i99.webp",text:"காதை அடை"}],ans:0,ref:"James 4:8",fact:"Clean hands + pure heart!"},
+    {q:"யாருக்கு முன் தாழ்மைப்படு?",opts:[{img:"media/i55.jpg",text:"கர்த்தருக்கு"},{img:"media/i110.webp",text:"மனிதருக்கு"},{img:"media/i102.jpg",text:"நியாயதிபதிக்கு"}],ans:0,ref:"James 4:10",fact:"Humble → God lifts you!"},
+    {q:"நியாயப்பிரமாணத்தைக் குற்றப்படுத்தினால் நீ யார் ஆவாய்?",opts:[{img:"media/i102.jpg",text:"நியாயாதிபதியாயிருப்பாய்"},{img:"media/i104.jpg",text:"வழக்கறிஞர்"},{img:"media/i105.jpg",text:"அரசன்"}],ans:0,ref:"James 4:11",fact:"One Judge only!"},
+    {q:"உங்கள் ஜீவன் எதைப்போல்?",opts:[{img:"media/i106.jpg",text:"புகை"},{img:"media/i107.webp",text:"பூக்கள்"},{img:"media/i108.jpg",text:"மண்"}],ans:0,ref:"James 4:14",fact:"Life is like smoke!"},
+    {q:"நியாயப்பிரமாணத்தைக் கட்டளையிடுபவர் எத்தனை பேர்?",opts:[{img:"media/i55.jpg",text:"ஒருவரே"},{img:"media/i110.webp",text:"இருவர்"},{img:"media/i111.jpg",text:"பலர்"}],ans:0,ref:"James 4:12",fact:"One Lawgiver!"}
+  ],
+  5: [
+    {q:"உங்கள் ______________, _____________ துருப்பிடித்தது.",opts:[{img:"media/i112.jpg",text:"பொன்னும் , வெள்ளியும்"},{img:"media/i113.jpg",text:"வெள்ளியும்,இரும்பும்"},{img:"media/i114.jpg",text:"இரும்பும்,பொன்னும்"}],ans:0,ref:"James 5:3",fact:"Rust = judgment!"},
+    {q:"யார் பூமியின் நற்பலனை அடையவேண்டுமென்று, முன்மாரியும் பின்மாரியும் வருமளவும், நீடிய பொறுமையோடே காத்திருக்கிறான்?",opts:[{img:"media/i115.webp",text:"மருதுவன்"},{img:"media/i96.webp",text:"பயிரிடுகிறவன்"},{img:"media/i117.jpg",text:"ஆசிரியர்"}],ans:1,ref:"James 5:7",fact:"Farmer waits for rain!"},
+    {q:"எது சமீபமாயிருக்கிறது?",opts:[{img:"media1/i118.jpg",text:"மகிழ்ச்சி"},{img:"media1/i119.webp",text:"கர்தருடைய வருகை"},{img:"media1/i120.webp",text:"துக்கம்"}],ans:1,ref:"James 5:8",fact:"Jesus is coming soon!"},
+    {q:"நியாயாதிபதி எங்கு நிற்கிறார்?",opts:[{img:"media1/i121.jpg",text:"வாசற்படியில்"},{img:"media1/i122.webp",text:"மலையில்"},{img:"media1/i123.webp",text:"கடலில்"}],ans:0,ref:"James 5:9",fact:"Judge at the door!"},
+    {q:"யாருடைய பொறுமை பற்றி கேள்விப்பட்டிருக்கிறீர்களா?",opts:[{img:"media/i53.webp",text:"ஆபிரகாம்"},{img:"media1/i125.jpg",text:"மோசே"},{img:"media1/i126.webp",text:"யோபு"}],ans:2,ref:"James 5:11",fact:"Job never gave up!"},
+    {q:"எதின் எதின் பேரில் சத்தியம் பண்ணாதிருங்கள்?",opts:[{img:"media1/i128.jpg",text:"வானாதின் , பூமியின்"},{img:"media1/i129.jpg",text:"சூரியன் , சந்திரன்"},{img:"media1/i127.jpg",text:"சந்திரன் ,நட்சதிரம்"}],ans:0,ref:"James 5:12",fact:"Just say yes or no!"},
+    {q:"துன்பப்பட்டால் என்ன செய்?",opts:[{img:"media1/i130.jpg",text:"ஜெபம்"},{img:"media/i20.jpeg",text:"கோபம்"},{img:"media1/i132.webp",text:"தூக்கம்"}],ans:0,ref:"James 5:13",fact:"Suffering? Pray! Happy? Sing!"},
+    {q:"யார் மழை நிறுத்த ஜெபித்தார்?",opts:[{img:"media1/i133.jpg",text:"எலியா"},{img:"media1/i134.jpg",text:"நோவா"},{img:"media/i53.webp",text:"ஆபிரகாம்"}],ans:0,ref:"James 5:17",fact:"Elijah’s prayer stopped rain!"},
+    {q:"எத்தனை வருடம் மழை பெய்யவில்லை?",opts:[{img:"media1/i136.jpg",text:"3½ வருடம்"},{img:"media1/i137.png",text:"1 வருடம்"},{img:"media1/i138.jpg",text:"10 வருடம்"}],ans:0,ref:"James 5:17",fact:"3½ years of drought!"},
+    {q:"எலியா மீண்டும் ஜெபித்ததும் என்ன ஆனது?",opts:[{img:"media1/i139.jpg",text:"வானம் மழை பொழிந்தது"},{img:"media1/i140.png",text:"பூமி உலுக்கியது"},{img:"media1/i141.jpg",text:"புயல் வந்தது"}],ans:0,ref:"James 5:18",fact:"Prayer brought rain!"}
+  ]
+};
+/* ---------- State ---------- */
+let chapter=1,qIndex=0,score=0,streak=0;
+const qText=document.getElementById('q-text');
+const qNum=document.getElementById('q-num');
+const qTotal=document.getElementById('q-total');
+const optionsEl=document.getElementById('options');
+const feedback=document.getElementById('feedback');
+const scoreEl=document.getElementById('score');
+const streakEl=document.getElementById('streak');
+const streakIcon=document.getElementById('streak-icon');
+const startScreen=document.getElementById('start');
+const quizScreen=document.getElementById('quiz');
+const finalScreen=document.getElementById('final');
+const progressBar=document.getElementById('progress-bar');
+
+/* ---------- Messages & Verses (ENGLISH) ---------- */
+const goodMsg=["Super!","Great!","Bible Star!","Wow!","Awesome!"];
+const wrongMsg=["Oops!","Try Again!","Keep Going!","So Close!"];
+const verses = [
+  "God is love. — 1 John 4:8",
+  "I can do all things through Christ! — Phil 4:13",
+  "Be kind to one another. — Eph 4:32",
+  "Jesus loves you! — John 3:16"
+];
+
+/* ---------- Sound Effects ---------- */
+function playSound(type){
+  const sounds = {
+    good: 'https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3',
+    bad: 'https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-932.mp3',
+    win: 'https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3'
+  };
+  const audio = new Audio(sounds[type]);
+  audio.volume = 0.3;
+  audio.play().catch(()=>{});
+}
+
+/* ---------- Confetti ---------- */
+function launchConfetti(){
+  const colors=['#4FC3F7','#26A69A','#66BB6A','#FFCA28'];
+  for(let i=0;i<40;i++){
+    const c=document.createElement('div');
+    c.className='confetti';
+    c.style.background=colors[Math.floor(Math.random()*colors.length)];
+    c.style.left=Math.random()*100+'vw';
+    c.style.animationDuration=(Math.random()*2+2)+'s';
+    c.style.animationDelay=Math.random()*0.5+'s';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),4000);
+  }
+}
+
+/* ---------- Render Question ---------- */
+function renderQuestion(){
+  const arr=quizData[chapter];
+  qIndex=Math.max(0,Math.min(qIndex,arr.length-1));
+  const item=arr[qIndex];
+  qText.textContent=item.q;
+  qNum.textContent=qIndex+1;
+  qTotal.textContent=arr.length;
+  optionsEl.innerHTML='';
+  feedback.textContent='';
+  document.getElementById('next').disabled=true;
+
+  item.opts.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='option';
+    btn.innerHTML=`<img src="${opt.img}" alt=""><div class="opt-text">${opt.text}</div>`;
+    btn.onclick=()=>selectOption(i,btn);
+    optionsEl.appendChild(btn);
+  });
+
+  scoreEl.textContent=score;
+  streakEl.textContent=streak;
+  streakIcon.textContent = streak >= 3 ? 'On Fire!' : '';
+  updateProgress();
+}
+function updateProgress(){
+  const pct=((qIndex+1)/quizData[chapter].length)*100;
+  progressBar.style.width=pct+'%';
+}
+
+/* ---------- Select Option ---------- */
+function selectOption(i,el){
+  const item=quizData[chapter][qIndex];
+  const correct=item.ans;
+  Array.from(optionsEl.children).forEach(b=>b.onclick=null);
+
+  if(i===correct){
+    el.classList.add('correct');
+    streak++;
+    const msg=goodMsg[Math.floor(Math.random()*goodMsg.length)];
+    feedback.innerHTML=`Correct! ${msg}<br>Verse: ${item.ref}`;
+    if(item.fact) setTimeout(()=>{feedback.innerHTML+=`<br><br>Fun Fact: ${item.fact}`;},800);
+    playSound('good');
+    launchConfetti();
+    score++;scoreEl.textContent=score;
+  }else{
+    el.classList.add('wrong');
+    streak=0;
+    const msg=wrongMsg[Math.floor(Math.random()*wrongMsg.length)];
+    feedback.innerHTML=`Wrong! ${msg}<br>Correct: ${item.ref}`;
+    const correctEl=Array.from(optionsEl.children)[correct];
+    if(correctEl) correctEl.classList.add('correct');
+    playSound('bad');
+  }
+  streakEl.textContent=streak;
+  streakIcon.textContent = streak >= 3 ? 'On Fire!' : '';
+  document.getElementById('next').disabled=false;
+}
+
+/* ---------- Navigation ---------- */
+document.querySelectorAll('.chapter-btn').forEach(b=>b.onclick=()=>{chapter=+b.dataset.ch;startQuiz();});
+document.getElementById('start-demo').onclick=()=>{chapter=1;startQuiz();};
+document.getElementById('howto').onclick=()=>alert('Tap chapter → Pick picture → Get verse, confetti, badge!');
+document.getElementById('back').onclick=()=>{quizScreen.classList.remove('active');startScreen.classList.add('active');};
+document.getElementById('next').onclick=()=>{qIndex++; quizData[chapter][qIndex]?renderQuestion():showFinal();};
+document.getElementById('retry').onclick=()=>{score=0;streak=0;qIndex=0;startQuiz();};
+document.getElementById('home').onclick=()=>{finalScreen.classList.remove('active');startScreen.classList.add('active');};
+
+/* ---------- Final Screen & FUN ENGLISH BADGE ---------- */
+function showFinal(){
+  quizScreen.classList.remove('active');
+  finalScreen.classList.add('active');
+  const total=quizData[chapter].length;
+  document.getElementById('final-score').textContent=score+' / '+total;
+  const pct=Math.round(score/total*100);
+  let msg = pct===100 ? "Bible Superstar!" : pct>=80 ? "Amazing!" : pct>=50 ? "Great Job!" : "Good Try!";
+  document.getElementById('final-msg').textContent=msg;
+  document.getElementById('verse').textContent = verses[Math.floor(Math.random()*verses.length)];
+  if(pct>=80) { launchConfetti(); playSound('win'); }
+}
+
+document.getElementById('badge').onclick = () => {
+  const badgeText = score === quizData[chapter].length ? "Bible Master!" : score >= 7 ? "Super Learner!" : "Great Effort!";
+  const win = window.open('', '_blank');
+  win.document.write(`
+    <html><head><title>My Badge</title><style>
+      body{font-family:'Comic Sans MS',sans-serif;text-align:center;padding:40px;background:#E0F7FA;}
+      h1{color:#4FC3F7;font-size:48px;} 
+      .badge{
+        border:12px solid #FFCA28; 
+        border-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30"><circle cx="15" cy="15" r="12" fill="none" stroke="%23FFCA28" stroke-width="3"/><path d="M15,5 L18,12 L25,12 L19,17 L21,24 L15,20 L9,24 L11,17 L5,12 L12,12 Z" fill="%23FFCA28"/></svg>') 15 stretch;
+        padding:40px;border-radius:30px;background:white;display:inline-block;
+        box-shadow:0 10px 30px rgba(0,0,0,0.1);
+      }
+      .score{font-size:36px;color:#FFCA28;} 
+      .date{color:#888;margin-top:30px;}
+      .star{font-size:80px;color:#FFD700;}
+    </style></head>
+    <body>
+      <h1>My Bible Quiz Badge</h1>
+      <div class="badge">
+        <div class="star">★</div>
+        <div style="font-size:60px;margin:10px 0;">${badgeText}</div>
+        <div class="score">Score: ${score}/${quizData[chapter].length}</div>
+        <div>Chapter ${chapter} • ${new Date().toLocaleDateString('en-IN')}</div>
+      </div>
+      <div class="date">Earned with Love!</div>
+    </body></html>
+  `);
+  win.document.close();
+  setTimeout(() => win.print(), 500);
+};
+
+/* ---------- Start Quiz ---------- */
+function startQuiz(){
+  score=0;streak=0;qIndex=0;
+  startScreen.classList.remove('active');
+  finalScreen.classList.remove('active');
+  quizScreen.classList.add('active');
+  renderQuestion();
+}
+
+/* ---------- Init ---------- */
+startScreen.classList.add('active');
+</script>
+</body>
+</html>
+
